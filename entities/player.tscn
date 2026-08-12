@@ -2,8 +2,14 @@
 
 [ext_resource type="Script" uid="uid://b5xnok4bmgtol" path="res://scripts/player.gd" id="1_merdl"]
 [ext_resource type="Texture2D" uid="uid://bnhkrlhv52c5r" path="res://sprites/1 - Penguin/Idle (16 x 16).png" id="2_b0kkn"]
+[ext_resource type="PackedScene" uid="uid://cwc33un5hk8ck" path="res://components/health_component.tscn" id="2_qsoyl"]
+[ext_resource type="PackedScene" uid="uid://b8xt2eqfcaxip" path="res://components/hurtbox_component.tscn" id="3_6nm46"]
 [ext_resource type="Texture2D" uid="uid://b8q3771ek64dm" path="res://sprites/1 - Penguin/Waddling (16 x 16).png" id="3_e4p34"]
 [ext_resource type="Texture2D" uid="uid://byjbpu0o60470" path="res://sprites/1 - Penguin/Jump (16 x 16).png" id="3_rfe5m"]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_i623q"]
+radius = 5.328261
+height = 18.648912
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_8w10v"]
 radius = 6.0
@@ -111,21 +117,34 @@ animations = [{
 "speed": 10.0
 }]
 
-[node name="Player" type="CharacterBody2D" unique_id=1609773735]
+[node name="PlayerPinguim" type="CharacterBody2D" unique_id=1609773735 node_paths=PackedStringArray("health_component")]
 script = ExtResource("1_merdl")
+health_component = NodePath("Components/HealthComponent")
+
+[node name="Components" type="Node2D" parent="." unique_id=1709000076]
+
+[node name="HealthComponent" parent="Components" unique_id=1075948613 instance=ExtResource("2_qsoyl")]
+
+[node name="HurtboxComponent" parent="Components" unique_id=1019647969 node_paths=PackedStringArray("health_component") instance=ExtResource("3_6nm46")]
+collision_layer = 2
+health_component = NodePath("../HealthComponent")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Components/HurtboxComponent" unique_id=1588562867]
+position = Vector2(0, -2)
+scale = Vector2(0.750714, 1.1039056)
+shape = SubResource("CapsuleShape2D_i623q")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1316641716]
-visible = false
 shape = SubResource("CapsuleShape2D_8w10v")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1111160968]
+z_index = 1
 sprite_frames = SubResource("SpriteFrames_8w10v")
-animation = &"jump"
+animation = &"walk"
 autoplay = "idle"
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=1916749886]
 limit_left = 0
 limit_top = 0
-limit_right = 400
-limit_bottom = 200
+limit_bottom = 208
 position_smoothing_enabled = true

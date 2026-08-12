@@ -1,10 +1,16 @@
+
 extends CharacterBody2D
 @onready var anim: AnimatedSprite2D = $AnimatedSprite2D
 
-
-const SPEED = 80.0
+const SPEED = 50.0
 const JUMP_VELOCITY = -300.0
 
+# depois preciso mudar pra Array[Resource]
+@export var abilities: Array[PackedScene]
+@export var health_component: HealthComponent
+
+func _ready():
+	health_component.died.connect(on_character_died)
 
 func _physics_process(delta: float) -> void:
 	# Add the gravity.
@@ -22,17 +28,44 @@ func _physics_process(delta: float) -> void:
 		velocity.x = direction * SPEED
 	else:
 		velocity.x = move_toward(velocity.x, 0, SPEED)
-
-	if is_on_floor():
-		if direction > 0:
-			anim.flip_h = false
-			anim.play("walk")
-		elif direction < 0:
-			anim.flip_h = true
-			anim.play("walk")
+	
+	if anim.animation != "attack" or not anim.is_playing(): # AQUI
+		if is_on_floor():
+			print("Verdadeiro!")
+			if direction > 0:
+				anim.flip_h = false
+				anim.play("walk")
+			elif direction < 0:
+				anim.flip_h = true
+				anim.play("walk")
+			else:
+				anim.play("idle")
 		else:
-			anim.play("idle")
+			anim.play("jump")
 	else:
-		anim.play("jump")
+		print("É attack")
 	
 	move_and_slide()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("attack"):
+		attack()
+
+func attack():
+	if abilities.is_empty():
+		print("O personagem ", self.name, " não tem ataques configurados")
+		return
+	
+	if anim.animation == "attack":
+		return
+	
+	var attack_scene = abilities[0]
+	var attack = attack_scene.instantiate()
+	add_child(attack)
+	attack.attack()
+	
+	anim.play("attack")
+
+func on_character_died():
+	queue_free()

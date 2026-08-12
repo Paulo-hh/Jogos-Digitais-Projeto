@@ -1,0 +1,45 @@
+[gd_scene format=3 uid="uid://blki33yucqiwc"]
+
+[ext_resource type="Script" uid="uid://dc662xktfl6df" path="res://combat_skills/basic_atack.gd" id="1_j7o7a"]
+[ext_resource type="PackedScene" uid="uid://ctupaeiml01hj" path="res://components/hitbox_component.tscn" id="1_shfi6"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_mewoq"]
+size = Vector2(29.75, 20)
+
+[sub_resource type="Animation" id="Animation_j7o7a"]
+resource_name = "attack"
+tracks/0/type = "method"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("..")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(1),
+"transitions": PackedFloat32Array(1),
+"values": [{
+"args": [],
+"method": &"on_attack_ended"
+}]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_ji08w"]
+_data = {
+&"attack": SubResource("Animation_j7o7a")
+}
+
+[node name="BasicAttack" type="Node2D" unique_id=59739707]
+script = ExtResource("1_j7o7a")
+
+[node name="HitboxComponent" parent="." unique_id=1831689621 instance=ExtResource("1_shfi6")]
+collision_layer = 0
+collision_mask = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="HitboxComponent" unique_id=1331076385]
+position = Vector2(15.125, 0)
+shape = SubResource("RectangleShape2D_mewoq")
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="HitboxComponent" unique_id=1780649060]
+libraries/ = SubResource("AnimationLibrary_ji08w")
+
+[connection signal="area_entered" from="HitboxComponent" to="HitboxComponent" method="on_hit"]
